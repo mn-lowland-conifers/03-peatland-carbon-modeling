@@ -76,35 +76,6 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
-  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
-
-<script type="text/javascript">
-const typesetMath = (el) => {
-  if (window.MathJax) {
-    // MathJax Typeset
-    window.MathJax.typeset([el]);
-  } else if (window.katex) {
-    // KaTeX Render
-    var mathElements = el.getElementsByClassName("math");
-    var macros = [];
-    for (var i = 0; i < mathElements.length; i++) {
-      var texText = mathElements[i].firstChild;
-      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
-        window.katex.render(texText.data, mathElements[i], {
-          displayMode: mathElements[i].classList.contains('display'),
-          throwOnError: false,
-          macros: macros,
-          fleqn: false
-        });
-      }
-    }
-  }
-}
-window.Quarto = {
-  typesetMath
-};
-</script>
 
 </head>
 
@@ -611,9 +582,7 @@ window.Quarto = {
 <section id="regression-kriging" class="level4">
 <h4 class="anchored" data-anchor-id="regression-kriging">Regression Kriging</h4>
 <p>To get more accurate predictions, regression kriging (RK) was used with the LGBM model. First, am LGBM regression model predicts peat depth across the masked layer (the base model). Then, the residuals of the base model at the 8,223 training points are interpolated by kriging, using a variogram fitted to the residuals. The final depth value is the base prediction plus half of the kriged residual.</p>
-<p><span class="math display">\[
-\text{depth} = \text{base} + 0.5 \times \text{kriged residual}
-\]</span></p>
+<p>depth = base + 0.5 × kriged residual</p>
 <p>Using the full kriged residual spread the predictions out (calibration slope = 0.80). By adding half of the residual, predictions stayed calibrated and had better accuracy than the full residual at 5 and 50 km. RK was compared to the base LGBM model and to random forest spatial interpolation (RFSI) style LGBM models on spatial block CV of 5, 10, and 50 km.</p>
 <table class="caption-top table">
 <thead>
@@ -672,9 +641,7 @@ window.Quarto = {
 <li>a classifier of the probability that depth exceeds 360 cm (<code>p_deep360</code>).</li>
 </ul>
 <p>A deep-adjusted depth layer was created to target areas likely to contain deep peat by blending them with the q90 values.</p>
-<p><span class="math display">\[
-w = \text{clip}\left(\frac{P - (t - h)}{2h},\ 0,\ 1\right), \qquad \text{depth\_deep} = (1 - w) \cdot \text{depth\_main} + w \cdot \text{depth\_q90}
-\]</span></p>
+<p>w = clip((P − (t − h)) / 2h, 0, 1), depth_deep = (1 − w) · depth_main + w · depth_q90</p>
 <p>Where <em>t</em> is the threshold and <em>h</em> is the ramp half-width. For example, at <em>t</em> = 0.30 and <em>h</em> = 0.05, pixels with <em>P</em> ≤ 0.25 keep the main depth value and pixels with <em>P</em> ≥ 0.35 are assigned the 90th-percentile depth. Pixels between these values are blended linearly. The threshold and ramp width are chosen from a sweep of <em>t</em> = 0.05–0.60 and <em>h</em> = 0.05 and 0.10, and scored with out-of-fold predictions under 5 km block cross-validation. The lower thresholds identify more deep sites but inflate shallow sites ### Final Depth Model</p>
 <div id="fig-depth-confusion-rk2" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
