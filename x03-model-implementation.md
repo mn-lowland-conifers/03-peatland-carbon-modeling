@@ -229,7 +229,7 @@ The depth modeling originally used a random forest model. Experiments that were 
 
 XGBoost, LightGBM, GAM, a linear SVM and Ridge regression were also evaluated for depth in the same way as probability. On spatial CV the models performed similarly with an R² between 0.26 and 0.33. The random CV R² of the gradient boosting models was much higher than their spatial CV R² (0.62 versus 0.30) showing that peat depth is even more spatially correlated than peat probability. 
 
-### Final Base Model: LightGBM
+### Selected Base Model: LightGBM
 
 The depth pipeline followed the same steps as probability. First a correlation filter reduced 172 features down to 143.  RFE was run for the random forest only (143 reduced to 37). Baseline training of the models and then tuning with Optuna (TPE sampler, 50 trials per model, optimizing spatial CV R²). No class weighting was needed for a regression target.
 
@@ -237,12 +237,41 @@ LightGBM was the best performing model before and after tuning. The untuned spat
 
 The depth model uses the same covariate exclusion list as probability with one difference. The SSURGO organic soil classes are kept for depth. They are a peat classification product, so they would be circular for predicting whether peat exists, but because depth is only trained inside the peat present mask using this layer for peat depth it is not circular, and it improved the depth models. 
 
-### Deep-Tail Blend
+### Deep Peat
+The base LGBM model underpredicted deep peat. Training point data has depths up to 900 cm with 677 points deeper than 366 cm and 179 points deeper than 490 cm, which made up about 10% of the training set. Because a LightGBM model predicts the mean of the training points in each leaf, the rare deep observations get averaged together with shallower neighbors, which causes the model to underestimate areas where deep peat exists. 
+
+#### Regression Kriging
+
+To get more accurate predictions, regression kriging (RK) was used with the LGBM model. First, am LGBM regression model predicts peat depth across the masked layer (the base model). Then, the residuals of the base model at the 8,223 training points are interpolated by kriging, using a variogram fitted to the residuals. The final depth value is the base prediction plus half of the kriged residual.
+
+$$
+\text{depth} = \text{base} + 0.5 \times \text{kriged residual}
+$$
+
+Using the full kriged residual spread the predictions out (calibration slope = 0.80). By adding half of the residual, predictions stayed calibrated and had better accuracy than the full residual at 5 and 50 km. RK was compared to the base LGBM model and to random forest spatial interpolation (RFSI) style LGBM models on spatial block CV of 5, 10, and 50 km.
+
+| Model | R², 5 km | R², 10 km | R², 50 km | MAE (cm), 50 km |
+|---|---|---|---|---|
+| Base (covariates only) | 0.300 | 0.290 | 0.267 | 75.4 |
+| RFSI, 10 nearest neighbours | 0.353 | 0.309 | 0.227 | 78.6 |
+| RFSI, smoothed neighbour features | 0.335 | 0.307 | 0.257 | 76.1 |
+| RK, full kriged residual | 0.306 | 0.308 | 0.258 | 75.5 |
+| RK, half kriged residual (selected) | 0.328 | 0.309 | 0.268 | 75.1 |
 
 #### Predicting Deep Peat
 
-The base LGBM model underpredicted deep peat. Training point data has depths up to 900 cm with 677 points deeper than 366 cm and 179 points deeper than 490 cm, which made up about 10% of the training set. Because a LightGBM model predicts the mean of the training points in each leaf, the rare deep observations get averaged together with shallower neighbors, which causes the model to underestimate areas where deep peat exists.
+Under the 5 km block CV, the main RK model identified only 9% of points deeper than 360 cm. To more accurately predict depths in areas with deep peat, two additional models were ran:
 
+- a 90th-percentile regression of depth (`depth_q90`)
+- a classifier of the probability that depth exceeds 360 cm (`p_deep360`).
+
+A deep-adjusted depth layer was created to target areas likely to contain deep peat by blending them with the q90 values.
+
+$$
+w = \text{clip}\left(\frac{P - (t - h)}{2h},\ 0,\ 1\right), \qquad \text{depth\_deep} = (1 - w) \cdot \text{depth\_main} + w \cdot \text{depth\_q90}
+$$
+
+Where *t* is the threshold and *h* is the ramp half-width. For example, at *t* = 0.30 and *h* = 0.05, pixels with *P* ≤ 0.25 keep the main depth value and pixels with *P* ≥ 0.35 are assigned the 90th-percentile depth. Pixels between these values are blended linearly. The threshold and ramp width are chosen from a sweep of *t* = 0.05–0.60 and *h* = 0.05 and 0.10, and scored with out-of-fold predictions under 5 km block cross-validation. The lower thresholds identify more deep sites but inflate shallow sites
 ### Final Depth Model
 
 ![Binned peat depth confusion matrices for the LGBM deep-tail base model and the RK2 models, against 2025 field data (top) and depth point data (bottom).](images/fig_depth_confusion_rk2_models.png){#fig-depth-confusion-rk2 width=100% fig-align="center"}
