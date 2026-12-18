@@ -243,25 +243,11 @@ The depth model uses the same covariate exclusion list as probability with one d
 
 The base LGBM model underpredicted deep peat. Training point data has depths up to 900 cm with 677 points deeper than 366 cm and 179 points deeper than 490 cm, which made up about 10% of the training set. Because a LightGBM model predicts the mean of the training points in each leaf, the rare deep observations get averaged together with shallower neighbors, which causes the model to underestimate areas where deep peat exists.
 
+### Final Depth Model
 
+![Binned peat depth confusion matrices for the LGBM deep-tail base model and the RK2 models, against 2025 field data (top) and depth point data (bottom).](images/fig_depth_confusion_rk2_models.png){#fig-depth-confusion-rk2 width=100% fig-align="center"}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+![Statewide peat depth class map, RK2 (t = 0.30, h = 0.05).](images/fig_mn_depthclassrk2_statewide_tribalmask.png){#fig-depthclass-rk2-statewide width=85% fig-align="center"}
 
 
 

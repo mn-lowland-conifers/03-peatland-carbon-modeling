@@ -112,6 +112,14 @@
 | CNN 31×31 v3 (PROB_CNN_003) | Spatial | 0.9621 | 0.9302        | 0.8527 | 0.0786 |
 | CNN 31×31 focal loss (PROB_CNN_004) | Spatial | 0.9620 | 0.9303        | 0.8527 | 0.0806 |
 
+### Probability Maps
+
+![Statewide peatland probability (PROB_LGBM_V2).](images/fig_mn_prob_statewide_tribalmask.png){#fig-prob-statewide width=85% fig-align="center"}
+
+![Statewide peat mask at the 0.362 probability threshold.](images/fig_mn_probbin_statewide_tribalmask.png){#fig-probbin-statewide width=85% fig-align="center"}
+
+![Peat evidence: number of independent sources mapping peat (MNLCC, gSSURGO ≥ 10%, NWI peat-type).](images/fig_mn_evidence10_statewide_tribalmask.png){#fig-evidence10-statewide width=85% fig-align="center"}
+
 ## Peat Depth
 
 ### Random Forest Depth models
@@ -212,3 +220,7 @@ Full-profile carbon stock depth curve, fitted on 1,609 Criterion B pedons: C_sto
 |---|---|---|---|
 | **Linear (final)** | **0.8623** | **16.14** | 0.8673 |
 | RF (depth-only) | 0.8456 | 16.83 | 0.8506 |
+
+![Statewide belowground carbon, whole peat profile, from RK2 depth.](images/fig_mn_carbonrk2_statewide_tribalmask.png){#fig-carbon-rk2-statewide width=85% fig-align="center"}
+
+![Minnesota peatland carbon totals from this study compared with published estimates, for the top 1 m and the full profile.](images/fig_carbon_numberline_masked_mnlcc.png){#fig-carbon-numberline width=100% fig-align="center"}
