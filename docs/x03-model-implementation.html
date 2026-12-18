@@ -201,6 +201,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#other-algorithms" id="toc-other-algorithms" class="nav-link" data-scroll-target="#other-algorithms">Other Algorithms</a></li>
   <li><a href="#final-base-model-lightgbm" id="toc-final-base-model-lightgbm" class="nav-link" data-scroll-target="#final-base-model-lightgbm">Final Base Model: LightGBM</a></li>
   <li><a href="#deep-tail-blend" id="toc-deep-tail-blend" class="nav-link" data-scroll-target="#deep-tail-blend">Deep-Tail Blend</a></li>
+  <li><a href="#final-depth-model" id="toc-final-depth-model" class="nav-link" data-scroll-target="#final-depth-model">Final Depth Model</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -581,9 +582,32 @@ ul.task-list li input[type="checkbox"] {
 <section id="predicting-deep-peat" class="level4">
 <h4 class="anchored" data-anchor-id="predicting-deep-peat">Predicting Deep Peat</h4>
 <p>The base LGBM model underpredicted deep peat. Training point data has depths up to 900 cm with 677 points deeper than 366 cm and 179 points deeper than 490 cm, which made up about 10% of the training set. Because a LightGBM model predicts the mean of the training points in each leaf, the rare deep observations get averaged together with shallower neighbors, which causes the model to underestimate areas where deep peat exists.</p>
-
-
 </section>
+</section>
+<section id="final-depth-model" class="level3">
+<h3 class="anchored" data-anchor-id="final-depth-model">Final Depth Model</h3>
+<div id="fig-depth-confusion-rk2" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-depth-confusion-rk2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/fig_depth_confusion_rk2_models.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-depth-confusion-rk2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.1: Binned peat depth confusion matrices for the LGBM deep-tail base model and the RK2 models, against 2025 field data (top) and depth point data (bottom).
+</figcaption>
+</figure>
+</div>
+<div id="fig-depthclass-rk2-statewide" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-depthclass-rk2-statewide-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/fig_mn_depthclassrk2_statewide_tribalmask.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-depthclass-rk2-statewide-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.2: Statewide peat depth class map, RK2 (t = 0.30, h = 0.05).
+</figcaption>
+</figure>
+</div>
+
+
 </section>
 </section>
 
