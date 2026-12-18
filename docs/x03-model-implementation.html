@@ -76,6 +76,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -199,9 +228,8 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#training-data-and-masking" id="toc-training-data-and-masking" class="nav-link" data-scroll-target="#training-data-and-masking">Training Data and Masking</a></li>
   <li><a href="#early-random-forest-experiments" id="toc-early-random-forest-experiments" class="nav-link" data-scroll-target="#early-random-forest-experiments">Early Random Forest Experiments</a></li>
   <li><a href="#other-algorithms" id="toc-other-algorithms" class="nav-link" data-scroll-target="#other-algorithms">Other Algorithms</a></li>
-  <li><a href="#final-base-model-lightgbm" id="toc-final-base-model-lightgbm" class="nav-link" data-scroll-target="#final-base-model-lightgbm">Final Base Model: LightGBM</a></li>
-  <li><a href="#deep-tail-blend" id="toc-deep-tail-blend" class="nav-link" data-scroll-target="#deep-tail-blend">Deep-Tail Blend</a></li>
-  <li><a href="#final-depth-model" id="toc-final-depth-model" class="nav-link" data-scroll-target="#final-depth-model">Final Depth Model</a></li>
+  <li><a href="#selected-base-model-lightgbm" id="toc-selected-base-model-lightgbm" class="nav-link" data-scroll-target="#selected-base-model-lightgbm">Selected Base Model: LightGBM</a></li>
+  <li><a href="#deep-peat" id="toc-deep-peat" class="nav-link" data-scroll-target="#deep-peat">Deep Peat</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -571,21 +599,83 @@ ul.task-list li input[type="checkbox"] {
 <h3 class="anchored" data-anchor-id="other-algorithms">Other Algorithms</h3>
 <p>XGBoost, LightGBM, GAM, a linear SVM and Ridge regression were also evaluated for depth in the same way as probability. On spatial CV the models performed similarly with an R² between 0.26 and 0.33. The random CV R² of the gradient boosting models was much higher than their spatial CV R² (0.62 versus 0.30) showing that peat depth is even more spatially correlated than peat probability.</p>
 </section>
-<section id="final-base-model-lightgbm" class="level3">
-<h3 class="anchored" data-anchor-id="final-base-model-lightgbm">Final Base Model: LightGBM</h3>
+<section id="selected-base-model-lightgbm" class="level3">
+<h3 class="anchored" data-anchor-id="selected-base-model-lightgbm">Selected Base Model: LightGBM</h3>
 <p>The depth pipeline followed the same steps as probability. First a correlation filter reduced 172 features down to 143. RFE was run for the random forest only (143 reduced to 37). Baseline training of the models and then tuning with Optuna (TPE sampler, 50 trials per model, optimizing spatial CV R²). No class weighting was needed for a regression target.</p>
 <p>LightGBM was the best performing model before and after tuning. The untuned spatial R² values were 0.27 (random forest), 0.28 (XGBoost) and 0.29 (LightGBM), and after tuning they were 0.2731, 0.2885 and 0.2925. The final base model, <code>DEPTH_LGBM_TUNED</code>, has a spatial R² of 0.2925 and MAE of 74.6 cm, a random R² of 0.4273 and MAE of 66.1 cm, and was trained on 8,223 points.</p>
 <p>The depth model uses the same covariate exclusion list as probability with one difference. The SSURGO organic soil classes are kept for depth. They are a peat classification product, so they would be circular for predicting whether peat exists, but because depth is only trained inside the peat present mask using this layer for peat depth it is not circular, and it improved the depth models.</p>
 </section>
-<section id="deep-tail-blend" class="level3">
-<h3 class="anchored" data-anchor-id="deep-tail-blend">Deep-Tail Blend</h3>
+<section id="deep-peat" class="level3">
+<h3 class="anchored" data-anchor-id="deep-peat">Deep Peat</h3>
+<p>The base LGBM model underpredicted deep peat. Training point data has depths up to 900 cm with 677 points deeper than 366 cm and 179 points deeper than 490 cm, which made up about 10% of the training set. Because a LightGBM model predicts the mean of the training points in each leaf, the rare deep observations get averaged together with shallower neighbors, which causes the model to underestimate areas where deep peat exists.</p>
+<section id="regression-kriging" class="level4">
+<h4 class="anchored" data-anchor-id="regression-kriging">Regression Kriging</h4>
+<p>To get more accurate predictions, regression kriging (RK) was used with the LGBM model. First, am LGBM regression model predicts peat depth across the masked layer (the base model). Then, the residuals of the base model at the 8,223 training points are interpolated by kriging, using a variogram fitted to the residuals. The final depth value is the base prediction plus half of the kriged residual.</p>
+<p><span class="math display">\[
+\text{depth} = \text{base} + 0.5 \times \text{kriged residual}
+\]</span></p>
+<p>Using the full kriged residual spread the predictions out (calibration slope = 0.80). By adding half of the residual, predictions stayed calibrated and had better accuracy than the full residual at 5 and 50 km. RK was compared to the base LGBM model and to random forest spatial interpolation (RFSI) style LGBM models on spatial block CV of 5, 10, and 50 km.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>R², 5 km</th>
+<th>R², 10 km</th>
+<th>R², 50 km</th>
+<th>MAE (cm), 50 km</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Base (covariates only)</td>
+<td>0.300</td>
+<td>0.290</td>
+<td>0.267</td>
+<td>75.4</td>
+</tr>
+<tr class="even">
+<td>RFSI, 10 nearest neighbours</td>
+<td>0.353</td>
+<td>0.309</td>
+<td>0.227</td>
+<td>78.6</td>
+</tr>
+<tr class="odd">
+<td>RFSI, smoothed neighbour features</td>
+<td>0.335</td>
+<td>0.307</td>
+<td>0.257</td>
+<td>76.1</td>
+</tr>
+<tr class="even">
+<td>RK, full kriged residual</td>
+<td>0.306</td>
+<td>0.308</td>
+<td>0.258</td>
+<td>75.5</td>
+</tr>
+<tr class="odd">
+<td>RK, half kriged residual (selected)</td>
+<td>0.328</td>
+<td>0.309</td>
+<td>0.268</td>
+<td>75.1</td>
+</tr>
+</tbody>
+</table>
+</section>
 <section id="predicting-deep-peat" class="level4">
 <h4 class="anchored" data-anchor-id="predicting-deep-peat">Predicting Deep Peat</h4>
-<p>The base LGBM model underpredicted deep peat. Training point data has depths up to 900 cm with 677 points deeper than 366 cm and 179 points deeper than 490 cm, which made up about 10% of the training set. Because a LightGBM model predicts the mean of the training points in each leaf, the rare deep observations get averaged together with shallower neighbors, which causes the model to underestimate areas where deep peat exists.</p>
-</section>
-</section>
-<section id="final-depth-model" class="level3">
-<h3 class="anchored" data-anchor-id="final-depth-model">Final Depth Model</h3>
+<p>Under the 5 km block CV, the main RK model identified only 9% of points deeper than 360 cm. To more accurately predict depths in areas with deep peat, two additional models were ran:</p>
+<ul>
+<li>a 90th-percentile regression of depth (<code>depth_q90</code>)</li>
+<li>a classifier of the probability that depth exceeds 360 cm (<code>p_deep360</code>).</li>
+</ul>
+<p>A deep-adjusted depth layer was created to target areas likely to contain deep peat by blending them with the q90 values.</p>
+<p><span class="math display">\[
+w = \text{clip}\left(\frac{P - (t - h)}{2h},\ 0,\ 1\right), \qquad \text{depth\_deep} = (1 - w) \cdot \text{depth\_main} + w \cdot \text{depth\_q90}
+\]</span></p>
+<p>Where <em>t</em> is the threshold and <em>h</em> is the ramp half-width. For example, at <em>t</em> = 0.30 and <em>h</em> = 0.05, pixels with <em>P</em> ≤ 0.25 keep the main depth value and pixels with <em>P</em> ≥ 0.35 are assigned the 90th-percentile depth. Pixels between these values are blended linearly. The threshold and ramp width are chosen from a sweep of <em>t</em> = 0.05–0.60 and <em>h</em> = 0.05 and 0.10, and scored with out-of-fold predictions under 5 km block cross-validation. The lower thresholds identify more deep sites but inflate shallow sites ### Final Depth Model</p>
 <div id="fig-depth-confusion-rk2" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-depth-confusion-rk2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -608,6 +698,7 @@ Figure&nbsp;4.2: Statewide peat depth class map, RK2 (t = 0.30, h = 0.05).
 </div>
 
 
+</section>
 </section>
 </section>
 
