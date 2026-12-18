@@ -244,9 +244,7 @@ The base LGBM model underpredicted deep peat. Training point data has depths up 
 
 To get more accurate predictions, regression kriging (RK) was used with the LGBM model. First, am LGBM regression model predicts peat depth across the masked layer (the base model). Then, the residuals of the base model at the 8,223 training points are interpolated by kriging, using a variogram fitted to the residuals. The final depth value is the base prediction plus half of the kriged residual.
 
-$$
-\text{depth} = \text{base} + 0.5 \times \text{kriged residual}
-$$
+depth = base + 0.5 × kriged residual
 
 Using the full kriged residual spread the predictions out (calibration slope = 0.80). By adding half of the residual, predictions stayed calibrated and had better accuracy than the full residual at 5 and 50 km. RK was compared to the base LGBM model and to random forest spatial interpolation (RFSI) style LGBM models on spatial block CV of 5, 10, and 50 km.
 
@@ -267,9 +265,7 @@ Under the 5 km block CV, the main RK model identified only 9% of points deeper t
 
 A deep-adjusted depth layer was created to target areas likely to contain deep peat by blending them with the q90 values.
 
-$$
-w = \text{clip}\left(\frac{P - (t - h)}{2h},\ 0,\ 1\right), \qquad \text{depth\_deep} = (1 - w) \cdot \text{depth\_main} + w \cdot \text{depth\_q90}
-$$
+w = clip((P − (t − h)) / 2h, 0, 1), depth_deep = (1 − w) · depth_main + w · depth_q90
 
 Where *t* is the threshold and *h* is the ramp half-width. For example, at *t* = 0.30 and *h* = 0.05, pixels with *P* ≤ 0.25 keep the main depth value and pixels with *P* ≥ 0.35 are assigned the 90th-percentile depth. Pixels between these values are blended linearly. The threshold and ramp width are chosen from a sweep of *t* = 0.05–0.60 and *h* = 0.05 and 0.10, and scored with out-of-fold predictions under 5 km block cross-validation. The lower thresholds identify more deep sites but inflate shallow sites
 ### Final Depth Model
