@@ -221,6 +221,6 @@ Full-profile carbon stock depth curve, fitted on 1,609 Criterion B pedons: C_sto
 | **Linear (final)** | **0.8623** | **16.14** | 0.8673 |
 | RF (depth-only) | 0.8456 | 16.83 | 0.8506 |
 
-![Statewide belowground carbon, whole peat profile, from RK2 depth.](images/fig_mn_carbonrk2_statewide_tribalmask.png){#fig-carbon-rk2-statewide width=85% fig-align="center"}
+![Statewide belowground carbon, whole peat profile](images/fig_mn_carbonrk2_statewide_tribalmask.png){#fig-carbon-rk2-statewide width=85% fig-align="center"}
 
-![Minnesota peatland carbon totals from this study compared with published estimates, for the top 1 m and the full profile.](images/fig_carbon_numberline_masked_mnlcc.png){#fig-carbon-numberline width=100% fig-align="center"}
+![Minnesota peatland carbon estimates compared, for the top 1 m and the full profile.](images/fig_carbon_numberline_masked_mnlcc.png){#fig-carbon-numberline width=100% fig-align="center"}
