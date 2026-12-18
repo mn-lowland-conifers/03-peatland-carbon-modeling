@@ -270,7 +270,7 @@ w = clip((P − (t − h)) / 2h, 0, 1), depth_deep = (1 − w) · depth_main + w
 Where *t* is the threshold and *h* is the ramp half-width. For example, at *t* = 0.30 and *h* = 0.05, pixels with *P* ≤ 0.25 keep the main depth value and pixels with *P* ≥ 0.35 are assigned the 90th-percentile depth. Pixels between these values are blended linearly. The threshold and ramp width are chosen from a sweep of *t* = 0.05–0.60 and *h* = 0.05 and 0.10, and scored with out-of-fold predictions under 5 km block cross-validation. The lower thresholds identify more deep sites but inflate shallow sites
 ### Final Depth Model
 
-![Binned peat depth confusion matrices for the LGBM base model and the RK2 models, against 2025 field data (top) and depth point data (bottom).](images/fig_depth_confusion_rk2_models.png){#fig-depth-confusion-rk2 width=100% fig-align="center"}
+![Binned peat depth confusion matrices for the LGBM model and the RK2 models, against 2025 field data (top) and depth point data (bottom).](images/fig_depth_confusion_rk2_models.png){#fig-depth-confusion-rk2 width=100% fig-align="center"}
 
 ![Statewide binned peat depth class map, RK2 (t = 0.30, h = 0.05).](images/fig_mn_depthclassrk2_statewide_tribalmask.png){#fig-depthclass-rk2-statewide width=85% fig-align="center"}
 
