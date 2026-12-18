@@ -118,7 +118,7 @@
 
 ![Statewide peat mask at the 0.362 probability threshold.](images/fig_mn_probbin_statewide_tribalmask.png){#fig-probbin-statewide width=85% fig-align="center"}
 
-![Peat evidence: number of independent sources mapping peat (MNLCC, gSSURGO ≥ 10%, NWI peat-type).](images/fig_mn_evidence10_statewide_tribalmask.png){#fig-evidence10-statewide width=85% fig-align="center"}
+![Number of sources mapping peat (MNLCC, gSSURGO ≥ 10%, NWI peat-type).](images/fig_mn_evidence10_statewide_tribalmask.png){#fig-evidence10-statewide width=85% fig-align="center"}
 
 ## Peat Depth
 
